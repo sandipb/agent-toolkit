@@ -18,6 +18,7 @@ tasks:
       PYTHONDONTWRITEBYTECODE: "1"
     cmds:
       - python3 -m unittest scripts.tests.test_packages -v
+      - python3 -m unittest scripts.tests.test_release -v
       - python3 -m unittest scripts.tests.test_writing_smoke -v
       - python3 -m unittest discover -s skills/fireworks-billing/tests -v
       - shellcheck skills/grafana-loki/loki-query.sh
@@ -36,6 +37,23 @@ tasks:
           claude plugin validate "$plugin" --strict || exit 1
         done
       - uv run pre-commit run --all-files
+
+  release:check:
+    desc: Check release readiness without publishing (VERSION=x.y.z)
+    cmds:
+      - >-
+        python3 scripts/release.py check
+        {{.VERSION | default "" | shellQuote}} {{.RECOVER | default "" | shellQuote}}
+        {{.TAG_CHECK | default "" | shellQuote}} '' ''
+
+  release:
+    desc: Publish a signed release (VERSION=x.y.z CONFIRM=vx.y.z COMMIT=sha)
+    cmds:
+      - >-
+        python3 scripts/release.py publish
+        {{.VERSION | default "" | shellQuote}} {{.RECOVER | default "" | shellQuote}}
+        {{.TAG_CHECK | default "" | shellQuote}} {{.CONFIRM | default "" | shellQuote}}
+        {{.COMMIT | default "" | shellQuote}}
 
   smoke:writing:
     desc: Run opt-in model-backed writing-skill smoke fixtures

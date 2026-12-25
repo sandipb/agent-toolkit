@@ -173,10 +173,14 @@ remove local overlap when it no longer provides a distinct, tested workflow.
 
 ## Release versioning
 
-Each skill has its own version in its canonical `CHANGELOG.md`. For every releasable skill change,
-update that changelog and bump `version` in `plugins.json` in the same pull request. Regenerate all
-manifests even if only one plugin's skills changed. After merge and approval, use that shared version
-for the Git tag on the merge commit and the matching GitHub release.
+Apply the [version policy](RELEASING.md#version-policy) independently to each changed skill's
+canonical `CHANGELOG.md` and to the distribution in `plugins.json`. Include both bumps in the same
+pull request for a releasable skill change. Packaging-only changes leave skill versions unchanged.
+Regenerate all manifests even if only one plugin changed.
+
+Include the exact release notes in `docs/releases/v<version>.md` before publication. Follow the
+[release procedure](RELEASING.md) to check the merged packages and publish one signed tag and
+one GitHub release for the entire distribution. The manual agent workflow stays outside `skills/`.
 
 ## Change and validation workflow
 
@@ -188,9 +192,9 @@ For every skill or packaging change:
    policy ([OpenAI skill creator](https://github.com/openai/skills/blob/main/skills/.system/skill-creator/SKILL.md)).
 3. Run `task package`. Review the generated changes and update affected instructions, installation
    documentation, and tests in the same pull request.
-4. Run `task validate`, the CI entry point. It checks every package and marketplace entry in both
-   formats and rejects unassigned skills, missing files, and stale generated copies. For a quick
-   synchronization check, run `task package:check`.
+4. Run `task validate`, the CI entry point for pull requests and `main`. It checks every package
+   and marketplace entry in both formats and rejects unassigned skills, missing files, and stale
+   generated copies. For a quick synchronization check, run `task package:check`.
 5. Validate each Codex package with OpenAI's `validate_plugin.py`. For installed plugins, use the
    cachebuster/reinstall workflow rather than editing the cache
    ([OpenAI plugin creator](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/plugin-creator/SKILL.md)).

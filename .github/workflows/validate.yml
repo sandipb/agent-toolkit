@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -13,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: ${{ github.ref_type == 'tag' && '0' || '1' }}
       - uses: actions/setup-python@v7.0.0
         with:
           python-version: "3.13"
@@ -22,4 +25,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install --yes shellcheck
       - run: npm install --global @anthropic-ai/claude-code@2.1.220
       - run: uv sync --locked
-      - run: task validate
+      - if: github.ref_type != 'tag'
+        run: task validate
+      - if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: task release:check VERSION="${GITHUB_REF_NAME#v}" TAG_CHECK=1
