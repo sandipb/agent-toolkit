@@ -103,6 +103,12 @@ validation check passes. See [Owner setup](docs/owner-setup.md) for the GitHub U
 
 See [Testing agent skills](docs/TESTING.md) for local installation, invocation, and behavior smoke tests.
 
+## Releases
+
+All plugins share one distribution version from `plugins.json`, one signed `v<version>` tag and one GitHub release.
+Skills keep independent changelog versions. See [Releasing](docs/RELEASING.md) for the version policy, committed
+release notes, local `task release:check` and `task release` commands, and recovery steps.
+
 ## License
 
 Apache License 2.0. See `LICENSE`.

@@ -47,10 +47,19 @@ Keep each plugin self-contained and its name and shared identity fields consiste
 name `sandipb-agent-toolkit` on both hosts. Include only components that exist.
 
 For every releasable skill change, bump `version` in `plugins.json` in the same pull request as the skill changelog.
-All plugin manifests, the Git release tag, and the GitHub release must use that shared version. Match any pinned
-marketplace versions to it.
+Follow the [version policy](docs/RELEASING.md#version-policy). All manifests, pinned marketplace versions, the Git
+tag and the GitHub release must use the shared distribution version.
 
 Use the local `plugin-creator` workflow for scaffolding and validation. Do not hand-edit installed plugin caches.
+
+## Releases
+
+Start the [manual-only agent workflow](docs/RELEASING.md#manual-only-agent-workflow) only when the user explicitly
+requests it. A version bump, merge or successful check is not a request. Keep this workflow out of skills and plugins.
+
+Use `task release:check` and `task release` for release mechanics. Before publication or recovery, obtain explicit
+approval of the exact action, target commit, `v<version>` tag and title, and full committed `docs/releases/v<version>.md`
+text. Pass the approved full SHA as `COMMIT` for publication and recovery. Never move, replace or delete a release tag.
 
 ## Documentation
 
