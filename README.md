@@ -4,6 +4,8 @@ Reusable skills packaged as one plugin for Codex, ChatGPT Work, and Claude Code.
 
 ## Contents
 
+- [`incident-investigation`](skills/incident-investigation/README.md): Investigate service incidents, write operational
+  reports and teaching walkthroughs, and curate a separate personal or team handbook.
 - `grafana-loki`: Query and analyze Grafana Loki logs with LogQL.
 - `fireworks-billing`: Export and summarize Fireworks AI billing usage metrics.
 - [`technical-writing`](skills/technical-writing/README.md): Shared discipline for precise, supportable technical prose.

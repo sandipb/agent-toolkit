@@ -36,6 +36,9 @@ Keep `technical-writing`, `technical-docs`, and `tech-blog` available for both m
 canonical `SKILL.md` files portable.
 The optional `avoid-ai-writing` skill must never block the core workflow.
 
+Keep incident-investigation guidance portable. Personal and team handbooks, incident records and
+local response procedures belong outside the plugin.
+
 ## Plugins
 
 Keep both host manifest names, versions, and shared identity fields synchronized. Marketplace versions are optional;
