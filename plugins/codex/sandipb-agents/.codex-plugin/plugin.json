@@ -1,6 +1,6 @@
 {
   "name": "sandipb-agents",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "Reusable technical-writing, observability, and service-operations skills.",
   "author": {"name": "sandipb"},
   "license": "Apache-2.0",
@@ -8,7 +8,7 @@
   "interface": {
     "displayName": "sandipb agents",
     "shortDescription": "Reusable skills and workflows for AI agents.",
-    "longDescription": "Install technical-writing, Grafana Loki, and Fireworks AI billing workflows.",
+    "longDescription": "Install technical-writing, incident investigation, Grafana Loki, and Fireworks AI billing workflows.",
     "developerName": "sandipb",
     "category": "Productivity",
     "capabilities": ["Write", "Other"],
