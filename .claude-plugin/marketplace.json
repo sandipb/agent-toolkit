@@ -1,14 +1,29 @@
 {
-  "name": "sandipb-agents",
-  "description": "Reusable skills and workflows for AI agents.",
+  "name": "sandipb-agent-toolkit",
+  "plugins": [
+    {
+      "name": "writing",
+      "source": "./plugins/claude/writing",
+      "description": "Write and review technical prose, documentation and blog posts."
+    },
+    {
+      "name": "grafana-loki",
+      "source": "./plugins/claude/grafana-loki",
+      "description": "Query and analyze Grafana Loki logs with LogQL."
+    },
+    {
+      "name": "fireworks-billing",
+      "source": "./plugins/claude/fireworks-billing",
+      "description": "Export and summarize Fireworks AI billing usage metrics."
+    },
+    {
+      "name": "incident-investigation",
+      "source": "./plugins/claude/incident-investigation",
+      "description": "Investigate service incidents and write reports and walkthroughs."
+    }
+  ],
   "owner": {
     "name": "sandipb"
   },
-  "plugins": [
-    {
-      "name": "sandipb-agents",
-      "source": "./plugins/claude/sandipb-agents",
-      "description": "Reusable technical-writing, observability, and service-operations skills."
-    }
-  ]
+  "description": "Sandip's Agent Toolkit: writing, log queries, billing and incident investigation."
 }

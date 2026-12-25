@@ -1,14 +1,47 @@
 {
-  "name": "sandipb-agents",
-  "interface": {
-    "displayName": "sandipb agents"
-  },
+  "name": "sandipb-agent-toolkit",
   "plugins": [
     {
-      "name": "sandipb-agents",
+      "name": "writing",
       "source": {
         "source": "local",
-        "path": "./plugins/codex/sandipb-agents"
+        "path": "./plugins/codex/writing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "grafana-loki",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex/grafana-loki"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "fireworks-billing",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex/fireworks-billing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "incident-investigation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex/incident-investigation"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -16,5 +49,8 @@
       },
       "category": "Productivity"
     }
-  ]
+  ],
+  "interface": {
+    "displayName": "Sandip's Agent Toolkit"
+  }
 }

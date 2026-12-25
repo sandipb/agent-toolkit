@@ -7,9 +7,11 @@ Use an existing draft or supplied authoritative context. The skill does not rese
 It preserves support for technical claims. Reordering and restructuring may be applied when claims and emphasis remain
 intact; proposed examples, analogies, material removals, changed emphasis, and missing context remain suggestions.
 
+In Codex, use `$writing:tech-blog` with the plugin or `$tech-blog` with a standalone installation.
+
 Examples:
 
-- `$tech-blog Turn this rough draft into a tighter article while preserving its claims and emphasis.`
+- `Turn this rough draft into a tighter article while preserving its claims and emphasis.`
 - `Write a technical article from these researched notes and flag unsupported gaps.`
 - `Review this post for pacing and formulaic AI-writing patterns without rewriting it.`
 

@@ -1,0 +1,9 @@
+{
+  "name": "grafana-loki",
+  "version": "0.10.0",
+  "description": "Query and analyze Grafana Loki logs with LogQL.",
+  "author": {
+    "name": "sandipb"
+  },
+  "license": "Apache-2.0"
+}

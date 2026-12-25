@@ -1,0 +1,22 @@
+{
+  "name": "writing",
+  "version": "0.10.0",
+  "description": "Write and review technical prose, documentation and blog posts.",
+  "author": {
+    "name": "sandipb"
+  },
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Technical Writing",
+    "shortDescription": "Write and review technical prose, documentation and blog posts.",
+    "longDescription": "Write and review technical prose, documentation and blog posts.",
+    "developerName": "sandipb",
+    "category": "Productivity",
+    "capabilities": [
+      "Write",
+      "Other"
+    ],
+    "defaultPrompt": "Use $writing:technical-docs to review this technical document."
+  }
+}

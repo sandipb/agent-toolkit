@@ -2,12 +2,12 @@ version: "3"
 
 tasks:
   package:
-    desc: Regenerate committed host plugin skill copies
+    desc: Regenerate host packages and marketplaces
     cmds:
       - python3 scripts/sync_plugin_skills.py write
 
   package:check:
-    desc: Verify committed host plugin skill copies
+    desc: Verify host packages and marketplaces
     cmds:
       - python3 scripts/sync_plugin_skills.py check
 
@@ -17,6 +17,7 @@ tasks:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     cmds:
+      - python3 -m unittest scripts.tests.test_packages -v
       - python3 -m unittest scripts.tests.test_writing_smoke -v
       - python3 -m unittest discover -s skills/fireworks-billing/tests -v
       - shellcheck skills/grafana-loki/loki-query.sh
@@ -30,7 +31,10 @@ tasks:
       - uv run --with pyyaml scripts/validate_codex_plugin.py
       - uv run --with pyyaml scripts/validate_package_metadata.py
       - claude plugin validate . --strict
-      - claude plugin validate plugins/claude/sandipb-agents --strict
+      - |
+        for plugin in plugins/claude/*; do
+          claude plugin validate "$plugin" --strict || exit 1
+        done
       - uv run pre-commit run --all-files
 
   smoke:writing:

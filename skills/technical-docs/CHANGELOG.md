@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 - 2026-12-25
+
+- Distinguish the Codex plugin command from standalone skill invocation.
+
 ## 1.3.2 - 2026-09-25
 
 - Clarify routing for concise fragments and preserve review-only mode throughout editorial checks.

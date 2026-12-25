@@ -1,25 +1,27 @@
 # Repository instructions
 
-This repository publishes one plugin containing reusable agent skills for Codex, ChatGPT Work, and Claude Code.
+The `sandipb-agent-toolkit` marketplace publishes four independent plugins for Codex, ChatGPT Work, and Claude Code:
+`writing`, `grafana-loki`, `fireworks-billing`, and `incident-investigation`.
 
 ## Hard stops
 
 - Do not commit, push, publish, or open a pull request without user approval of the exact action and text.
 - Preserve unrelated working-tree changes.
-- Never add credentials, private endpoints, personal data, or generated output.
+- Never add credentials, private endpoints, or personal data. Include only `task package` artifacts as generated output.
 - Make the smallest change that satisfies the request.
 
 ## Canonical layout
 
 - `AGENTS.md` is canonical. `CLAUDE.md` must be a relative symlink to it.
 - Canonical skills live in the real top-level `skills/<skill-name>/` directories.
-- Generated Codex and Claude packages live under `plugins/codex/sandipb-agents/` and
-  `plugins/claude/sandipb-agents/`.
-- Codex and Claude marketplace metadata lives in `.agents/plugins/marketplace.json` and
-  `.claude-plugin/marketplace.json`.
+- Root `plugins.json` defines the shared `version` and a `plugins` object keyed by plugin name. Set each plugin's
+  `skills` list, `displayName`, `description`, and `defaultPrompt` there. Assign every canonical skill.
 
-Use lowercase kebab-case names. Edit only canonical skills. Never hand-edit generated plugin copies; run
-`task package` after changing canonical skills.
+Use lowercase kebab-case names. Edit skills only under `skills/`. After changing skills or `plugins.json`, run
+`task package`. Include its outputs in the same change; never edit them by hand:
+
+- Full packages with manifests under `plugins/codex/<plugin>/` and `plugins/claude/<plugin>/`
+- Marketplace catalogs at `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`
 
 ## Skills
 
@@ -29,8 +31,8 @@ Every skill requires:
 - `CHANGELOG.md`
 - a versioned changelog for public releases
 
-Skill versions live in `CHANGELOG.md`, not portable `SKILL.md` frontmatter. When changing an existing skill, update its
-changelog version. Preserve its trigger semantics and tool constraints unless the request changes them.
+Each skill has its own version in `CHANGELOG.md`, not portable `SKILL.md` frontmatter. When changing an existing skill,
+update its changelog version. Preserve its trigger semantics and tool constraints unless the request changes them.
 
 Keep `technical-writing`, `technical-docs`, and `tech-blog` available for both model and explicit invocation. Keep their
 canonical `SKILL.md` files portable.
@@ -41,12 +43,12 @@ local response procedures belong outside the plugin.
 
 ## Plugins
 
-Keep both host manifest names, versions, and shared identity fields synchronized. Marketplace versions are optional;
-when pinned, keep them synchronized with the corresponding manifest. Include only components that exist.
+Keep each plugin self-contained and its name and shared identity fields consistent across hosts. Keep the marketplace
+name `sandipb-agent-toolkit` on both hosts. Include only components that exist.
 
-Skill versions are independent from the plugin version. For every releasable skill change, update the skill changelog
-and bump both plugin manifests in the same pull request; do not defer the plugin bump to a release-preparation pull
-request. Git tags and GitHub releases use the plugin version and must match both manifests.
+For every releasable skill change, bump `version` in `plugins.json` in the same pull request as the skill changelog.
+All plugin manifests, the Git release tag, and the GitHub release must use that shared version. Match any pinned
+marketplace versions to it.
 
 Use the local `plugin-creator` workflow for scaffolding and validation. Do not hand-edit installed plugin caches.
 
@@ -72,7 +74,10 @@ Run checks relevant to changed files:
 - Markdown/pre-commit checks when available
 - Agent-instruction sync audit after changing instruction files
 - Fireworks and Loki behavior tests when their scripts change
-- Codex and Claude package validation when layout or manifests change
+- `task validate` for every package and marketplace entry in both formats when packaging changes
+- For installation or invocation changes, follow `docs/TESTING.md` to test each plugin in isolation on all three
+  surfaces. Use the install commands in `README.md` and check `$plugin:skill` in Codex, `@skill` in ChatGPT Work, and
+  `/plugin:skill` in Claude Code.
 
 Report skipped checks and why. Do not claim prose checks validate technical behavior.
 
