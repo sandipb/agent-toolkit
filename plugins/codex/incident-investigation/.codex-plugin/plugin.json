@@ -1,0 +1,22 @@
+{
+  "name": "incident-investigation",
+  "version": "0.10.0",
+  "description": "Investigate service incidents and write reports and walkthroughs.",
+  "author": {
+    "name": "sandipb"
+  },
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Incident Investigation",
+    "shortDescription": "Investigate service incidents and write reports and walkthroughs.",
+    "longDescription": "Investigate service incidents and write reports and walkthroughs.",
+    "developerName": "sandipb",
+    "category": "Productivity",
+    "capabilities": [
+      "Write",
+      "Other"
+    ],
+    "defaultPrompt": "Use $incident-investigation:incident-investigation to review this incident report."
+  }
+}

@@ -22,9 +22,11 @@ the language review.
 Review-only requests return findings without a rewritten draft. Further review focuses on changed passages only when a
 concrete language concern remains.
 
+In Codex, use `$writing:technical-docs` with the plugin or `$technical-docs` with a standalone installation.
+
 Examples:
 
-- `$technical-docs Compose a runbook from these approved investigation notes.`
+- `Compose a runbook from these approved investigation notes.`
 - `Edit this README for clarity without removing requirements or examples.`
 - `Review this incident report and return findings without rewriting it.`
 - `Draft a PR description from this diff summary and test results.`

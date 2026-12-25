@@ -1,0 +1,29 @@
+{
+  "version": "0.10.0",
+  "plugins": {
+    "writing": {
+      "skills": ["technical-writing", "technical-docs", "tech-blog"],
+      "displayName": "Technical Writing",
+      "description": "Write and review technical prose, documentation and blog posts.",
+      "defaultPrompt": "Use $writing:technical-docs to review this technical document."
+    },
+    "grafana-loki": {
+      "skills": ["grafana-loki"],
+      "displayName": "Grafana Loki",
+      "description": "Query and analyze Grafana Loki logs with LogQL.",
+      "defaultPrompt": "Use $grafana-loki:grafana-loki to explain this LogQL query."
+    },
+    "fireworks-billing": {
+      "skills": ["fireworks-billing"],
+      "displayName": "Fireworks Billing",
+      "description": "Export and summarize Fireworks AI billing usage metrics.",
+      "defaultPrompt": "Use $fireworks-billing:fireworks-billing to explain the available usage metrics."
+    },
+    "incident-investigation": {
+      "skills": ["incident-investigation"],
+      "displayName": "Incident Investigation",
+      "description": "Investigate service incidents and write reports and walkthroughs.",
+      "defaultPrompt": "Use $incident-investigation:incident-investigation to review this incident report."
+    }
+  }
+}

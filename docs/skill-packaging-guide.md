@@ -1,8 +1,8 @@
 # Skill authoring and cross-host packaging
 
-This repository keeps one source for each workflow while remaining installable in Codex, ChatGPT
-Work, and Claude Code. Real canonical skills live at the repository root. A deterministic script
-creates committed, host-specific plugin packages.
+The `sandipb-agent-toolkit` marketplace offers four independent plugins: `writing`, `grafana-loki`,
+`fireworks-billing`, and `incident-investigation`. Codex and ChatGPT Work use the Codex packages.
+Claude Code uses the Claude packages.
 
 ## Canonical layout
 
@@ -11,17 +11,29 @@ creates committed, host-specific plugin packages.
 ├── skills/                          # canonical skill directories
 │   └── <skill>/
 │       ├── SKILL.md
+│       ├── CHANGELOG.md            # independent skill version
 │       ├── agents/openai.yaml      # optional Codex UI/policy metadata
 │       ├── references/             # optional disclosed detail
 │       └── scripts/                # optional deterministic helpers
+├── plugins.json                     # plugin definitions and shared release version
 ├── plugins/
-│   ├── codex/sandipb-agents/        # generated skills plus Codex manifest
-│   └── claude/sandipb-agents/       # generated skills plus Claude manifest
+│   ├── codex/<plugin>/              # generated skills plus Codex manifest
+│   └── claude/<plugin>/             # generated skills plus Claude manifest
 ├── scripts/sync_plugin_skills.py
 ├── Taskfile.yml
-├── .agents/plugins/marketplace.json
-└── .claude-plugin/marketplace.json
+├── .agents/plugins/marketplace.json # generated Codex marketplace
+└── .claude-plugin/marketplace.json  # generated Claude marketplace
 ```
+
+Define membership only in the root [plugins.json](../plugins.json). The `plugins` object maps
+plugin names to their `skills` lists, `displayName`, `description`, and `defaultPrompt`. Each
+skill name refers to a directory under `skills/`. The top-level `version` applies to all plugins.
+
+`task package` generates both marketplace catalogs and the complete package for each plugin on
+each host, including the manifest and the skills listed for that plugin. Include the generated
+files in the same change as their sources. Never hand-edit them. In the Codex package, the
+generator qualifies the skill name in `agents/openai.yaml` prompts with the plugin name.
+Canonical prompts use the standalone skill name.
 
 OpenAI defines a skill as `SKILL.md` plus optional `agents/openai.yaml`, scripts, references, and
 assets. Its current authoring guidance permits only `name` and `description` in portable `SKILL.md`
@@ -47,12 +59,12 @@ The skill content is portable; plugin catalogs are not.
   [OpenAI manifest and marketplace specification](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/plugin-creator/references/plugin-json-spec.md)).
 - Claude uses `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. Its manifest may
   select skills with a string or array, and plugin skills are invoked under the plugin namespace. A
-  marketplace entry must provide `name` and `source`; when `version` is present, bump it for every
-  released update ([Claude plugin reference](https://code.claude.com/docs/en/plugins-reference),
+  marketplace entry must provide `name` and `source`; any pinned `version` must match the shared
+  release version ([Claude plugin reference](https://code.claude.com/docs/en/plugins-reference),
   [Claude marketplace reference](https://code.claude.com/docs/en/plugin-marketplaces)).
 
-Do not attempt one manifest that satisfies both schemas. Keep shared identity fields synchronized,
-then validate each host independently.
+Keep the shared identity fields for each plugin consistent across the two manifest formats.
+Validate each host independently.
 
 ## Cache and path rules
 
@@ -92,7 +104,7 @@ Claude accepts additional frontmatter such as `disable-model-invocation`, `user-
 
 Write descriptions for model selection, not for users browsing a marketplace. Put what the skill
 does and distinct trigger branches in the description; put execution instructions in the body. Keep
-product invocation syntax (`$skill`, `@skill`, `/plugin:skill`) in installation documentation, not
+product invocation syntax (`$plugin:skill`, `@skill`, `/plugin:skill`) in installation documentation, not
 canonical discovery metadata.
 
 ## Invocation controls
@@ -105,19 +117,20 @@ Manual-only invocation has no single portable metadata switch:
   from model context until the user invokes the skill
   ([Claude skills reference](https://code.claude.com/docs/en/skills)).
 
-Default to model invocation when acceptable. The technical-editing skill uses that default, so its
+Default to model invocation when acceptable. The `technical-docs` skill uses that default, so its
 Codex metadata omits `policy.allow_implicit_invocation` and its Claude frontmatter omits
 `disable-model-invocation`. For a future manual-only skill, add its name to
 `CLAUDE_MANUAL_ONLY_SKILLS` in `scripts/sync_plugin_skills.py` and set its Codex policy in
 `agents/openai.yaml`. The packaging script then adds Claude's host-specific field only to the
 generated Claude copy while keeping the canonical skill portable.
 
-With no skills currently configured as manual-only, the packaging script copies the same portable
-skill to both hosts:
+With no skills currently configured as manual-only, both host copies match the canonical skill.
+For example, `technical-docs` belongs to `writing`:
 
 ```text
-skills/edit-technical-docs/SKILL.md
-plugins/claude/sandipb-agents/skills/edit-technical-docs/SKILL.md
+skills/technical-docs/SKILL.md
+plugins/codex/writing/skills/technical-docs/SKILL.md
+plugins/claude/writing/skills/technical-docs/SKILL.md
 ```
 
 The sync check rejects differences other than configured host-specific metadata, so substantive
@@ -160,35 +173,33 @@ remove local overlap when it no longer provides a distinct, tested workflow.
 
 ## Release versioning
 
-Each skill has its own version in its canonical `CHANGELOG.md`. The Codex and Claude plugin manifests share a separate
-bundle version. Git tags and GitHub releases use that bundle version.
-
-Every releasable skill change must update the skill changelog and both plugin manifests in the same pull request. After
-merge, tag that commit with the manifest version and create the matching GitHub release. Do not create a separate
-release-preparation pull request.
+Each skill has its own version in its canonical `CHANGELOG.md`. For every releasable skill change,
+update that changelog and bump `version` in `plugins.json` in the same pull request. Regenerate all
+manifests even if only one plugin's skills changed. After merge and approval, use that shared version
+for the Git tag on the merge commit and the matching GitHub release.
 
 ## Change and validation workflow
 
 For every skill or packaging change:
 
-1. Edit the canonical workflow under top-level `skills/` once.
-2. Run `task package` to regenerate committed host copies.
-3. Review `agents/openai.yaml` so its UI text and invocation policy still match
-   `SKILL.md`
-   ([OpenAI skill creator](https://github.com/openai/skills/blob/main/skills/.system/skill-creator/SKILL.md)).
-4. For a releasable skill change, update its changelog and bump both host manifests. Update marketplaces when pinned.
-5. Update repository instructions and installation documentation in the same change.
-6. Run `task validate`; CI runs the same entry point and rejects stale generated copies.
-7. Validate the Codex plugin with OpenAI's `validate_plugin.py`; for an already installed local
-   plugin, use the cachebuster/reinstall workflow rather than editing its cache
+1. Edit skill content under `skills/` and plugin definitions in `plugins.json`. Assign every
+   canonical skill. Apply the [versioning rules](#release-versioning) before generating packages.
+2. Check that each affected `agents/openai.yaml` still matches `SKILL.md` in UI text and invocation
+   policy ([OpenAI skill creator](https://github.com/openai/skills/blob/main/skills/.system/skill-creator/SKILL.md)).
+3. Run `task package`. Review the generated changes and update affected instructions, installation
+   documentation, and tests in the same pull request.
+4. Run `task validate`, the CI entry point. It checks every package and marketplace entry in both
+   formats and rejects unassigned skills, missing files, and stale generated copies. For a quick
+   synchronization check, run `task package:check`.
+5. Validate each Codex package with OpenAI's `validate_plugin.py`. For installed plugins, use the
+   cachebuster/reinstall workflow rather than editing the cache
    ([OpenAI plugin creator](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/plugin-creator/SKILL.md)).
-8. Run `claude plugin validate . --strict`; then test marketplace add, install, invocation, and
-   update on a clean cache or machine
+6. For Claude Code, `task validate` runs `claude plugin validate . --strict` for the marketplace
+   and `claude plugin validate plugins/claude/<plugin> --strict` for each package
    ([Claude marketplace reference](https://code.claude.com/docs/en/plugin-marketplaces)).
-9. Test at least one automatic trigger and one non-trigger for model-invoked skills. Test explicit
-   invocation for manual-only skills.
-10. Inspect the packaged/cache copy, not only the source tree, to catch missing files and broken
-   relative paths.
+7. [Test each plugin in isolation](TESTING.md#test-each-plugin-in-isolation) on all three surfaces.
+   Check updates and inspect the installed copies for missing files and broken relative paths.
+8. Test at least one automatic trigger and one non-trigger for each model-invoked skill.
 
 OpenAI describes skills as reusable workflows and plugins as their installable distribution unit; a
 plugin may contain several skills, so packaging related skills together is expected

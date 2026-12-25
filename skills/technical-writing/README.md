@@ -4,9 +4,11 @@
 directly for small artifacts such as technical notes, issue text, comments, and explanations. Use `technical-docs` for
 substantive work-oriented documentation or `tech-blog` for reader-oriented articles.
 
+In Codex, use `$writing:technical-writing` with the plugin or `$technical-writing` with a standalone installation.
+
 Examples:
 
-- `$technical-writing Tighten this deployment note without changing its requirements.`
+- `Tighten this deployment note without changing its requirements.`
 - `Rewrite this issue summary using only the supplied findings.`
 
 The skill uses supplied context to improve language and preserve meaning. It does not verify facts, inspect code, or

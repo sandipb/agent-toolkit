@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 - 2026-12-25
+
+- Distinguish the Codex plugin command from standalone skill invocation.
+
 ## 1.2.1 - 2026-09-25
 
 - Clarify draft authority, additions during editing, and routing between concise tasks and substantive workflows.

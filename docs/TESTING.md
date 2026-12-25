@@ -1,21 +1,76 @@
 # Testing agent skills
 
-Repository validation checks skill structure, package synchronization, manifests, scripts, Markdown, and deterministic
-smoke-runner behavior. Deterministic writing-smoke tests run through `task test`, `task validate`, and CI. They do not
-execute skills through a model. Use the opt-in model-backed smoke harness to test invocation and observable writing
-behavior.
+Run `task validate` to check skill structure, every package and marketplace entry in both formats, scripts, Markdown,
+and deterministic smoke-runner behavior. It rejects unassigned skills, missing files, and stale generated copies.
+It does not install plugins or execute skills through a model. Test installation and explicit invocation manually.
+Use the opt-in writing smoke harness to check observable writing behavior.
 
 Manual results are evidence, not stable CI gates. Model, host, installed instructions, and runtime changes can affect
 them.
 
 ## Contents
 
+- [Test each plugin in isolation](#test-each-plugin-in-isolation)
 - [Run the writing smoke harness](#run-the-writing-smoke-harness)
 - [Prerequisites](#prerequisites)
 - [Fixture contract](#fixture-contract)
 - [Results and cleanup](#results-and-cleanup)
 - [Troubleshoot Docker Sandboxes](#troubleshoot-docker-sandboxes)
 - [Test coverage and evidence limits](#test-coverage-and-evidence-limits)
+
+## Test each plugin in isolation
+
+Test each of `writing`, `grafana-loki`, `fireworks-billing`, and `incident-investigation` separately in Codex,
+ChatGPT Work, and Claude Code. That gives 12 installation checks. A Codex result does not verify ChatGPT Work.
+
+After changing `skills/` or `plugins.json`, run `task package` and `task validate` from the checkout root.
+Check that the generated `plugins/codex/<plugin>/` and `plugins/claude/<plugin>/` packages contain the expected
+`skills/` directories and that their manifests use the shared `version` in `plugins.json`.
+
+For each plugin and surface:
+
+1. Start with a clean test profile or machine without toolkit plugins or separately installed copies of these skills.
+   Run the chat session outside the checkout so local skills cannot mask a missing package.
+2. Add the checkout as a marketplace and install only the plugin under test. Run the matching command block below from
+   the checkout root, replacing `writing` with the chosen plugin name. Keep `@sandipb-agent-toolkit` unchanged.
+3. Check that `sandipb-agent-toolkit` offers all four plugins but only the chosen one is installed. Restart the app and open
+   a new session on the surface under test. Use Work mode for ChatGPT.
+4. Compare the installed plugin's skill list and the host's skill picker or command menu with the
+   [expected skills](../README.md#choose-a-plugin). Expect all three writing skills for `writing` and only the
+   same-named skill for each other plugin. Check that none of the other plugins' skills appear.
+5. In a fresh chat for each expected skill, use the exact [invocation name](../README.md#invoke-a-skill) for that
+   surface and a prompt below. Check that the host recognizes the invocation and runs the selected skill. Record the
+   host's selection or invocation evidence, not a model's claim that it used a skill.
+6. Record the host and version, plugin and version, observed skills, explicit invocations, and results. Mark unavailable
+   surfaces or unobservable invocations as unverified. Use a fresh test environment for the next case.
+
+Codex and ChatGPT Work (test each separately):
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add writing@sandipb-agent-toolkit
+codex plugin list --marketplace sandipb-agent-toolkit --available --json
+```
+
+Claude Code:
+
+```bash
+claude plugin marketplace add "$PWD"
+claude plugin install writing@sandipb-agent-toolkit
+claude plugin list --available --json
+```
+
+For example, prefix the runbook prompt with `$writing:technical-docs` in Codex, `@technical-docs` in ChatGPT Work, or
+`/writing:technical-docs` in Claude Code. Use fictional inputs and do not authorize access to live services.
+
+| Skill | Prompt |
+| --- | --- |
+| `technical-writing` | Tighten this note: The retry delay is set to a value of 5 seconds. |
+| `technical-docs` | Draft a runbook step from this note: If the queue stalls, run `worker status`. |
+| `tech-blog` | Edit this blog opening: Our first test timed out after 30 seconds. We don't know why. |
+| `grafana-loki` | Write, but do not run, a LogQL query for lines containing `timeout` in the `demo` app. |
+| `fireworks-billing` | Explain the prerequisites for exporting billing usage. Do not run commands. |
+| `incident-investigation` | Draft a handoff: the demo service returned 503s from 09:00 to 09:03 UTC. Cause unknown. |
 
 ## Run the writing smoke harness
 
