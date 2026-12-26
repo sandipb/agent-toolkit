@@ -1,9 +1,15 @@
 # Testing agent skills
 
-Run `task validate` to check skill structure, every package and marketplace entry in both formats, scripts, Markdown,
-and deterministic smoke-runner behavior. It rejects unassigned skills, missing files, and stale generated copies.
-It does not install plugins or execute skills through a model. Test installation and explicit invocation manually.
-Use the opt-in writing smoke harness to check observable writing behavior.
+For local validation, install Python 3.13, uv, Task, ShellCheck, and Claude Code. From the checkout root, run:
+
+```bash
+uv sync --locked
+task validate
+```
+
+Validation checks skills, both hosts' manifests and catalogs, the shared version, scripts, Markdown, and deterministic
+smoke-runner behavior. It does not install plugins or execute skills through a model. Test installation and explicit
+invocation manually. Use the opt-in writing smoke harness to check observable writing behavior.
 
 Manual results are evidence, not stable CI gates. Model, host, installed instructions, and runtime changes can affect
 them.
@@ -11,6 +17,7 @@ them.
 ## Contents
 
 - [Test each plugin in isolation](#test-each-plugin-in-isolation)
+- [Test standalone skills](#test-standalone-skills)
 - [Run the writing smoke harness](#run-the-writing-smoke-harness)
 - [Prerequisites](#prerequisites)
 - [Fixture contract](#fixture-contract)
@@ -23,18 +30,19 @@ them.
 Test each of `writing`, `grafana-loki`, `fireworks-billing`, and `incident-investigation` separately in Codex,
 ChatGPT Work, and Claude Code. That gives 12 installation checks. A Codex result does not verify ChatGPT Work.
 
-After changing `skills/` or `plugins.json`, run `task package` and `task validate` from the checkout root.
-Check that the generated `plugins/codex/<plugin>/` and `plugins/claude/<plugin>/` packages contain the expected
-`skills/` directories and that their manifests use the shared `version` in `plugins.json`.
+Check that both catalogs point to `./plugins/<plugin>` and that the host manifests sit beside `skills/` in
+that directory. For a checkout, use the local marketplace commands below. To test the published marketplace,
+use the README commands for [Codex or ChatGPT Work](../README.md#install-in-codex-or-chatgpt-work) or
+[Claude Code](../README.md#install-in-claude-code) instead.
 
 For each plugin and surface:
 
 1. Start with a clean test profile or machine without toolkit plugins or separately installed copies of these skills.
    Run the chat session outside the checkout so local skills cannot mask a missing package.
-2. Add the checkout as a marketplace and install only the plugin under test. Run the matching command block below from
-   the checkout root, replacing `writing` with the chosen plugin name. Keep `@sandipb-agent-toolkit` unchanged.
-3. Check that `sandipb-agent-toolkit` offers all four plugins but only the chosen one is installed. Restart the app and open
-   a new session on the surface under test. Use Work mode for ChatGPT.
+2. Add the marketplace and install only the plugin under test. For a local test, run the matching commands below
+   from the checkout root, replacing `writing` with the chosen plugin name. Keep `@sandipb-agent-toolkit` unchanged.
+3. Check that `sandipb-agent-toolkit` offers all four plugins but only the chosen one is installed. Restart the app
+   and open a new session on the surface under test. Use Work mode for ChatGPT.
 4. Compare the installed plugin's skill list and the host's skill picker or command menu with the
    [expected skills](../README.md#choose-a-plugin). Expect all three writing skills for `writing` and only the
    same-named skill for each other plugin. Check that none of the other plugins' skills appear.
@@ -72,6 +80,25 @@ For example, prefix the runbook prompt with `$writing:technical-docs` in Codex, 
 | `fireworks-billing` | Explain the prerequisites for exporting billing usage. Do not run commands. |
 | `incident-investigation` | Draft a handoff: the demo service returned 503s from 09:00 to 09:03 UTC. Cause unknown. |
 
+To check [cache behavior](../README.md#marketplace-plugins), use a disposable Git marketplace. Compare a fresh
+install with an existing install after a marketplace refresh and plugin update. Check a content-only change first,
+then a version bump. Record the installed file contents as well as the version. A directory marketplace alone
+cannot establish how a Git install updates.
+
+## Test standalone skills
+
+Use a clean profile without toolkit plugins and a temporary project outside the checkout. Run the
+[standalone commands](../README.md#install-standalone-skills) there, replacing `sandipb/agent-toolkit` with the
+absolute path to the checkout. Confirm that each writing group includes `technical-writing`. Check that scripts
+remain executable and relative references resolve. In the test project, try each prompt above with the standalone
+name, such as `$technical-docs` in Codex or `/technical-docs` in Claude Code. Verify the selected skill path when
+the host exposes it.
+
+For a migration test, start with GitHub installs from the old layout. Follow the
+[update procedure](../README.md#standalone-skills-and-migration) separately for project and global installs.
+Check that the lock records the new `plugins/<plugin>/skills/<skill>/` paths, the installed contents match the
+source, and the second check reports the skills as current. Local path installs cannot test upstream updates.
+
 ## Run the writing smoke harness
 
 Run deterministic harness tests locally:
@@ -96,10 +123,10 @@ task smoke:writing -- --model <model>
 task smoke:writing -- --fixture review-only --keep
 ```
 
-The runner validates every fixture before creating a sandbox. It copies only the canonical `technical-writing`,
-`technical-docs`, and `tech-blog` skills into a unique temporary workspace. It creates one uniquely named sandbox for
-the suite and starts an ephemeral `codex exec` session for each fixture. The runner allocates the PTY required by
-`sbx run` to return Codex JSON events.
+The runner validates every fixture before creating a sandbox. It copies only `technical-writing`, `technical-docs`,
+and `tech-blog` from `plugins/writing/skills/` into a unique temporary workspace. It creates one uniquely named sandbox
+for the suite and starts an ephemeral `codex exec` session for each fixture. The runner allocates the PTY required
+by `sbx run` to return Codex JSON events.
 
 The runner does not copy authentication files, the home directory, SSH sockets, the Docker socket, or unrelated
 repository content. It preserves Docker's sandbox-local Codex configuration for the credential proxy. It does not pass

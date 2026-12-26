@@ -7,36 +7,26 @@ The `sandipb-agent-toolkit` marketplace publishes four independent plugins for C
 
 - Do not commit, push, publish, or open a pull request without user approval of the exact action and text.
 - Preserve unrelated working-tree changes.
-- Never add credentials, private endpoints, or personal data. Include only `task package` artifacts as generated output.
+- Never add credentials, private endpoints, or personal data. Do not include generated output.
 - Make the smallest change that satisfies the request.
 
 ## Canonical layout
 
 - `AGENTS.md` is canonical. `CLAUDE.md` must be a relative symlink to it.
-- Canonical skills live in the real top-level `skills/<skill-name>/` directories.
-- Root `plugins.json` defines the shared `version` and a `plugins` object keyed by plugin name. Set each plugin's
-  `skills` list, `displayName`, `description`, and `defaultPrompt` there. Assign every canonical skill.
-
-Use lowercase kebab-case names. Edit skills only under `skills/`. After changing skills or `plugins.json`, run
-`task package`. Include its outputs in the same change; never edit them by hand:
-
-- Full packages with manifests under `plugins/codex/<plugin>/` and `plugins/claude/<plugin>/`
-- Marketplace catalogs at `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`
+- Edit each skill in `plugins/<plugin>/skills/<skill>/`. Use lowercase kebab-case names. Keep skill names stable
+  and unique across the repository so standalone users can install and update by name.
+- Maintain `.codex-plugin/plugin.json` and `.claude-plugin/plugin.json` in each plugin directory by hand.
+- Maintain both root catalogs, `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`, by hand.
+  Point both entries for each plugin at `./plugins/<plugin>`.
 
 ## Skills
 
-Every skill requires:
-
-- `SKILL.md` with valid YAML frontmatter
-- `CHANGELOG.md`
-- a versioned changelog for public releases
-
-Each skill has its own version in `CHANGELOG.md`, not portable `SKILL.md` frontmatter. When changing an existing skill,
-update its changelog version. Preserve its trigger semantics and tool constraints unless the request changes them.
+Each skill requires a `SKILL.md` with valid YAML frontmatter. Match its `name` to the skill directory.
+Preserve its trigger semantics and tool constraints unless the request changes them.
 
 Keep `technical-writing`, `technical-docs`, and `tech-blog` available for both model and explicit invocation. Keep their
-canonical `SKILL.md` files portable.
-The optional `avoid-ai-writing` skill must never block the core workflow.
+`SKILL.md` files portable. Omit skill-level default prompts because invocation names differ between plugin and
+standalone installs. The optional `avoid-ai-writing` skill must never block the core workflow.
 
 Keep incident-investigation guidance portable. Personal and team handbooks, incident records and
 local response procedures belong outside the plugin.
@@ -46,9 +36,8 @@ local response procedures belong outside the plugin.
 Keep each plugin self-contained and its name and shared identity fields consistent across hosts. Keep the marketplace
 name `sandipb-agent-toolkit` on both hosts. Include only components that exist.
 
-For every releasable skill change, bump `version` in `plugins.json` in the same pull request as the skill changelog.
-All plugin manifests, the Git release tag, and the GitHub release must use that shared version. Match any pinned
-marketplace versions to it.
+Keep one shared `version` in all eight manifests. Bump it in release pull requests only. Match the Git release tag,
+GitHub release, and any pinned marketplace versions to it.
 
 Use the local `plugin-creator` workflow for scaffolding and validation. Do not hand-edit installed plugin caches.
 

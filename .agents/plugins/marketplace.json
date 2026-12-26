@@ -5,7 +5,7 @@
       "name": "writing",
       "source": {
         "source": "local",
-        "path": "./plugins/codex/writing"
+        "path": "./plugins/writing"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -17,7 +17,7 @@
       "name": "grafana-loki",
       "source": {
         "source": "local",
-        "path": "./plugins/codex/grafana-loki"
+        "path": "./plugins/grafana-loki"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -29,7 +29,7 @@
       "name": "fireworks-billing",
       "source": {
         "source": "local",
-        "path": "./plugins/codex/fireworks-billing"
+        "path": "./plugins/fireworks-billing"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -41,7 +41,7 @@
       "name": "incident-investigation",
       "source": {
         "source": "local",
-        "path": "./plugins/codex/incident-investigation"
+        "path": "./plugins/incident-investigation"
       },
       "policy": {
         "installation": "AVAILABLE",

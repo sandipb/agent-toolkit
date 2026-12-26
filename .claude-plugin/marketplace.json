@@ -3,22 +3,22 @@
   "plugins": [
     {
       "name": "writing",
-      "source": "./plugins/claude/writing",
+      "source": "./plugins/writing",
       "description": "Write and review technical prose, documentation and blog posts."
     },
     {
       "name": "grafana-loki",
-      "source": "./plugins/claude/grafana-loki",
+      "source": "./plugins/grafana-loki",
       "description": "Query and analyze Grafana Loki logs with LogQL."
     },
     {
       "name": "fireworks-billing",
-      "source": "./plugins/claude/fireworks-billing",
+      "source": "./plugins/fireworks-billing",
       "description": "Export and summarize Fireworks AI billing usage metrics."
     },
     {
       "name": "incident-investigation",
-      "source": "./plugins/claude/incident-investigation",
+      "source": "./plugins/incident-investigation",
       "description": "Investigate service incidents and write reports and walkthroughs."
     }
   ],

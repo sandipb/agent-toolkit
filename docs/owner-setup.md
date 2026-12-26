@@ -15,5 +15,5 @@ after the validation workflow has run successfully at least once.
 - Do not add yourself to a bypass list if direct updates must be impossible for administrators too.
 - Save and enable the ruleset.
 
-Confirm the policy with a test pull request. The merge control should remain blocked when generated plugin copies are
-stale or another required validation fails.
+Confirm the policy with a test pull request. GitHub should block merging when `validate` fails, for example if
+the plugin manifests disagree on the shared version.
