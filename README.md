@@ -1,22 +1,26 @@
 # Sandip's Agent Toolkit
 
 The `sandipb-agent-toolkit` marketplace offers four plugins for Codex, ChatGPT Work and Claude Code.
-Install only the plugins you need.
+Install a plugin with your host's CLI or [install individual skills](#install-standalone-skills).
 
 ## Choose a plugin
 
 The `writing` plugin includes three skills:
 
-- [`technical-writing`](skills/technical-writing/README.md): Shared discipline for precise, supportable technical prose.
-- [`technical-docs`](skills/technical-docs/README.md): Compose, edit, or review work-oriented technical documentation.
-- [`tech-blog`](skills/tech-blog/README.md): Compose, edit, or review reader-oriented technical articles.
+- [`technical-writing`](plugins/writing/skills/technical-writing/README.md):
+  Write precise, supportable technical prose.
+- [`technical-docs`](plugins/writing/skills/technical-docs/README.md):
+  Compose, edit, or review work-oriented technical documentation.
+- [`tech-blog`](plugins/writing/skills/tech-blog/README.md):
+  Compose, edit, or review reader-oriented technical articles.
 
 Each other plugin includes one skill with the same name:
 
 - `grafana-loki`: Query and analyze Grafana Loki logs with LogQL.
 - `fireworks-billing`: Export and summarize Fireworks AI billing usage metrics.
-- [`incident-investigation`](skills/incident-investigation/README.md): Investigate service incidents, write operational
-  reports and teaching walkthroughs, and curate a separate personal or team handbook.
+- [`incident-investigation`](plugins/incident-investigation/skills/incident-investigation/README.md):
+  Investigate service incidents, write operational reports and teaching walkthroughs, and curate a separate personal
+  or team handbook.
 
 ## Install in Codex or ChatGPT Work
 
@@ -55,53 +59,96 @@ claude plugin install fireworks-billing@sandipb-agent-toolkit
 claude plugin install incident-investigation@sandipb-agent-toolkit
 ```
 
-## Invoke a skill
+## Install standalone skills
 
-The model can select a writing skill from a natural-language request. To choose a skill explicitly, start your request
-with its name as shown below. Codex and Claude Code use the plugin name before the colon.
+Run [Skills CLI](https://github.com/vercel-labs/skills) with `npx` from your project root. Choose a command
+below to install by name. Add `-g` for a global installation or `--copy` to copy files instead of linking them
+into agent directories.
 
-| Host | Example for `technical-docs` | Example for `grafana-loki` |
-| --- | --- | --- |
-| Codex | `$writing:technical-docs` | `$grafana-loki:grafana-loki` |
-| ChatGPT Work | `@technical-docs` | `@grafana-loki` |
-| Claude Code | `/writing:technical-docs` | `/grafana-loki:grafana-loki` |
+Both `technical-docs` and `tech-blog` use `technical-writing`. Install the pair you need or all three together.
+`technical-writing` also works alone. The external `avoid-ai-writing` skill is optional.
 
-Use the [plugin and skill names](#choose-a-plugin) above for other skills.
-
-## Repository layout
-
-```text
-skills/                           Canonical skills; read and edit these
-plugins.json                      Plugin membership, display text, and shared release version
-plugins/codex/<plugin>/           Generated Codex package, including its manifest
-plugins/claude/<plugin>/          Generated Claude Code package, including its manifest
-.agents/plugins/marketplace.json  Generated Codex marketplace
-.claude-plugin/marketplace.json   Generated Claude Code marketplace
-AGENTS.md                         Canonical agent instructions
-CLAUDE.md                         Symlink to AGENTS.md
+```bash
+npx skills add sandipb/agent-toolkit --skill technical-writing
+npx skills add sandipb/agent-toolkit --skill technical-writing technical-docs
+npx skills add sandipb/agent-toolkit --skill technical-writing tech-blog
+npx skills add sandipb/agent-toolkit --skill technical-writing technical-docs tech-blog
 ```
 
-### Why skill content is duplicated
+Each of the other skills installs independently:
 
-Codex and Claude Code install self-contained packages but require different layouts and invocation metadata.
-Each package includes copies of its plugin's skills so that installation needs no symlinks or files outside the package.
+```bash
+npx skills add sandipb/agent-toolkit --skill grafana-loki
+npx skills add sandipb/agent-toolkit --skill fireworks-billing
+npx skills add sandipb/agent-toolkit --skill incident-investigation
+```
+
+To install by hand, copy each complete `plugins/<plugin>/skills/<skill>/` directory into your agent's skills
+folder. Include the writing dependencies above and preserve executable permissions on scripts.
+
+## Invoke a skill
+
+The model can select a writing skill from a natural-language request. To choose a skill explicitly, start your
+request with the name for your installation:
+
+| Installation | Example for `technical-docs` | Example for `grafana-loki` |
+| --- | --- | --- |
+| Codex plugin | `$writing:technical-docs` | `$grafana-loki:grafana-loki` |
+| ChatGPT Work plugin | `@technical-docs` | `@grafana-loki` |
+| Claude Code plugin | `/writing:technical-docs` | `/grafana-loki:grafana-loki` |
+| Codex standalone | `$technical-docs` | `$grafana-loki` |
+| Claude Code standalone | `/technical-docs` | `/grafana-loki` |
+
+Use the [plugin and skill names](#choose-a-plugin) above for other skills. In Codex, a short name can select a
+standalone copy even when the plugin is installed.
+
+## Update an installation
+
+### Marketplace plugins
+
+The shared version marks a release. Installing from `main` can give you changes before the next release.
+
+- Codex CLI 0.180.0 refreshed installed content at the same version with
+  `codex plugin marketplace upgrade sandipb-agent-toolkit` in a [local Git test][test].
+- [Claude Code][loading] caches versioned Git marketplace plugins until the version changes. It loads a locally
+  added directory marketplace in place. To update `writing` from Git, run
+  `claude plugin marketplace update sandipb-agent-toolkit`, then
+  `claude plugin update writing@sandipb-agent-toolkit` and restart Claude Code.
+
+[test]: https://github.com/sandipb/agent-toolkit/issues/32#issuecomment-8100792325
+[loading]: https://code.claude.com/docs/en/plugins/loading
+
+### Standalone skills and migration
+
+Skills CLI checks individual skills for changes independently of the plugin version. If you installed from GitHub
+before the move from `skills/<skill>/` to `plugins/<plugin>/skills/<skill>/`, try updating first. In the
+[migration test][test], Skills CLI 1.12.2 found the new paths even for an install from an old directory URL.
+
+Run these commands from the project root, or replace `-p` with `-g` for global installs. Review local changes
+before updating. The update applies to all outdated skills in the selected scope.
+
+```bash
+npx skills check -p
+npx skills update -p
+npx skills check -p
+```
+
+If a skill still points to an old path, reinstall it by name. For local path installs or manual copies, use the
+new directories to reinstall or recopy the skills. Upstream checks don't cover those installs.
 
 ## Develop and validate
 
-Follow [AGENTS.md](AGENTS.md) and the [packaging guide](docs/skill-packaging-guide.md):
+Edit skills in `plugins/<plugin>/skills/<skill>/`. Each plugin has two manifests: `.codex-plugin/plugin.json`
+and `.claude-plugin/plugin.json`. Maintain both catalogs, `.agents/plugins/marketplace.json` and
+`.claude-plugin/marketplace.json`, by hand. Point both at the same plugin directories. Bump the shared version
+in all eight manifests only in release pull requests.
 
-- Edit skills only under `skills/`. Define plugin membership in `plugins.json`.
-- Update each changed skill's independent version in its `CHANGELOG.md`. For a releasable change, also bump `version`
-  in `plugins.json` in the same pull request. All plugin manifests and the Git release tag share that version.
-- Run `task package` after changing skills or `plugins.json`. Include the regenerated packages and both marketplaces
-  with your changes. Never edit generated files by hand.
-- Never include credentials or private data. Obtain approval before committing, pushing, or opening a pull request.
+Follow [AGENTS.md](AGENTS.md) and the [packaging guide](docs/skill-packaging-guide.md). Never include credentials
+or private data. Obtain approval before committing, pushing, or opening a pull request.
 
-Run `task validate` before requesting review. It checks every skill, package, and marketplace entry in both formats and
-rejects unassigned skills, missing files, and stale copies. Changes merge only through pull requests after the required
-validation check passes. See [Owner setup](docs/owner-setup.md) for the GitHub UI configuration.
-
-See [Testing agent skills](docs/TESTING.md) for local installation, invocation, and behavior smoke tests.
+Run `task validate` before requesting review. See [Testing agent skills](docs/TESTING.md) for setup and manual
+checks. Changes merge only through pull requests after the required validation check passes.
+See [Owner setup](docs/owner-setup.md) for the GitHub ruleset.
 
 ## License
 

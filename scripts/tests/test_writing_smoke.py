@@ -106,7 +106,7 @@ class FixtureTests(unittest.TestCase):
 
 class ReadmeContractTests(unittest.TestCase):
     def readme(self, skill: str) -> str:
-        return Path(f"skills/{skill}/README.md").read_text(encoding="utf-8")
+        return Path(f"plugins/writing/skills/{skill}/README.md").read_text(encoding="utf-8")
 
     def test_every_public_writing_skill_documents_direct_invocation(self):
         for skill in ("technical-writing", "technical-docs", "tech-blog"):
@@ -136,7 +136,7 @@ class ReadmeContractTests(unittest.TestCase):
     def test_umbrella_skills_allow_editor_reuse_and_require_independent_review(self):
         for skill in ("technical-docs", "tech-blog"):
             with self.subTest(skill=skill):
-                text = Path(f"skills/{skill}/SKILL.md").read_text(encoding="utf-8")
+                text = Path(f"plugins/writing/skills/{skill}/SKILL.md").read_text(encoding="utf-8")
                 self.assertIn("reuse an existing editor", text)
                 self.assertIn("Use a fresh reviewer when presenting a review as independent", text)
 

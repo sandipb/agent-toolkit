@@ -364,7 +364,7 @@ def prepare_workspace(repo_root: Path, run_root: Path) -> Path:
     destination = workspace / ".agents" / "skills"
     destination.mkdir(parents=True)
     for name in ("technical-writing", "technical-docs", "tech-blog"):
-        source = repo_root / "skills" / name
+        source = repo_root / "plugins/writing/skills" / name
         if not source.is_dir():
             raise HarnessError(f"canonical skill missing: {source}")
         shutil.copytree(source, destination / name)
