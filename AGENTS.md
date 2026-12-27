@@ -36,8 +36,9 @@ local response procedures belong outside the plugin.
 Keep each plugin self-contained and its name and shared identity fields consistent across hosts. Keep the marketplace
 name `sandipb-agent-toolkit` on both hosts. Include only components that exist.
 
-Keep one shared `version` in all eight manifests. Bump it in release pull requests only. Match the Git release tag,
-GitHub release, and any pinned marketplace versions to it.
+Keep one shared `version` in all eight manifests. Let Release Please update it in the release pull request.
+Follow `docs/RELEASING.md`. Merging a release PR triggers publication. Obtain separate user approval of the exact
+release action and text before merging it. Do not create release tags manually.
 
 Use the local `plugin-creator` workflow for scaffolding and validation. Do not hand-edit installed plugin caches.
 
