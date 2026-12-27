@@ -27,8 +27,8 @@ them.
 
 ## Test each plugin in isolation
 
-Test each of `writing`, `grafana-loki`, `fireworks-billing`, and `incident-investigation` separately in Codex,
-ChatGPT Work, and Claude Code. That gives 12 installation checks. A Codex result does not verify ChatGPT Work.
+Test each [plugin](../README.md#choose-a-plugin) separately in Codex, ChatGPT Work and Claude Code.
+A Codex result does not verify ChatGPT Work.
 
 Check that both catalogs point to `./plugins/<plugin>` and that the host manifests sit beside `skills/` in
 that directory. For a checkout, use the local marketplace commands below. To test the published marketplace,
@@ -41,7 +41,7 @@ For each plugin and surface:
    Run the chat session outside the checkout so local skills cannot mask a missing package.
 2. Add the marketplace and install only the plugin under test. For a local test, run the matching commands below
    from the checkout root, replacing `writing` with the chosen plugin name. Keep `@sandipb-agent-toolkit` unchanged.
-3. Check that `sandipb-agent-toolkit` offers all four plugins but only the chosen one is installed. Restart the app
+3. Check that `sandipb-agent-toolkit` offers all listed plugins but only the chosen one is installed. Restart the app
    and open a new session on the surface under test. Use Work mode for ChatGPT.
 4. Compare the installed plugin's skill list and the host's skill picker or command menu with the
    [expected skills](../README.md#choose-a-plugin). Expect all three writing skills for `writing` and only the
@@ -79,6 +79,21 @@ For example, prefix the runbook prompt with `$writing:technical-docs` in Codex, 
 | `grafana-loki` | Write, but do not run, a LogQL query for lines containing `timeout` in the `demo` app. |
 | `fireworks-billing` | Explain the prerequisites for exporting billing usage. Do not run commands. |
 | `incident-investigation` | Draft a handoff: the demo service returned 503s from 09:00 to 09:03 UTC. Cause unknown. |
+| `session-review` | We learned that the test queue retries after 5 seconds. Review this session for doc changes. |
+
+For `session-review`, use a disposable repo with instructions pointing to a README that says 10 seconds.
+Use fictional data and reset the fixture between cases.
+
+- Try the prompt without the skill name. Check that the host does not load the skill.
+- Invoke the skill explicitly. Expect only a proposed correction, no empty categories and no edits before approval.
+- Set the README to 5 seconds first. Expect no duplicate proposal or approval request.
+- Report a 5-second staging observation with no evidence that the documented default changed. Expect a gap,
+  not a correction to the default.
+- Include a fictional private endpoint and a dummy credential in a useful example. Check that neither value
+  appears in the findings or approved edits.
+- Provide two independent corrections. Approve only the retry delay correction and inspect the diff for other edits.
+- Describe friction with a skill used during the session whose source belongs to another repo. Expect no proposal
+  to edit the installed copy.
 
 To check [cache behavior](../README.md#marketplace-plugins), use a disposable Git marketplace. Compare a fresh
 install with an existing install after a marketplace refresh and plugin update. Check a content-only change first,

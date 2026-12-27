@@ -1,7 +1,7 @@
 # Repository instructions
 
-The `sandipb-agent-toolkit` marketplace publishes four independent plugins for Codex, ChatGPT Work, and Claude Code:
-`writing`, `grafana-loki`, `fireworks-billing`, and `incident-investigation`.
+The `sandipb-agent-toolkit` marketplace publishes independent plugins for Codex, ChatGPT Work, and Claude Code:
+`writing`, `grafana-loki`, `fireworks-billing`, `incident-investigation`, and `session-review`.
 
 ## Hard stops
 
@@ -28,6 +28,8 @@ Keep `technical-writing`, `technical-docs`, and `tech-blog` available for both m
 `SKILL.md` files portable. Omit skill-level default prompts because invocation names differ between plugin and
 standalone installs. The optional `avoid-ai-writing` skill must never block the core workflow.
 
+Keep `session-review` explicit-only on both hosts. Require approval before it writes any changes.
+
 Keep incident-investigation guidance portable. Personal and team handbooks, incident records and
 local response procedures belong outside the plugin.
 
@@ -36,7 +38,7 @@ local response procedures belong outside the plugin.
 Keep each plugin self-contained and its name and shared identity fields consistent across hosts. Keep the marketplace
 name `sandipb-agent-toolkit` on both hosts. Include only components that exist.
 
-Keep one shared `version` in all eight manifests. Let Release Please update it in the release pull request.
+Keep one shared `version` in all plugin manifests. Let Release Please update it in the release pull request.
 Follow `docs/RELEASING.md`. Merging a release PR triggers publication. Obtain separate user approval of the exact
 release action and text before merging it. Do not create release tags manually.
 

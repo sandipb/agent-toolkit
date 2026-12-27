@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 import yaml
 
@@ -34,7 +35,7 @@ def validate_skill(skill: Path, plugin_name: str) -> None:
     path = skill / "SKILL.md"
     require(path.is_file(), f"Missing {path}")
     text = path.read_text()
-    header, marker, _ = text[4:].partition("\n---\n")
+    header, marker, body = text[4:].partition("\n---\n")
     require(text.startswith("---\n") and marker, f"Invalid frontmatter: {path}")
     data = yaml.safe_load(header)
     require(isinstance(data, dict) and data.get("name") == skill.name and data.get("description"),
@@ -47,7 +48,24 @@ def validate_skill(skill: Path, plugin_name: str) -> None:
         require("default_prompt" not in metadata.get("interface", {}), f"Remove standalone-only prompt from {skill}")
         require("allow_implicit_invocation" not in metadata.get("policy", {}),
                 f"Keep the default Codex invocation policy for {skill}")
-    run_validator("skill-creator/scripts/quick_validate.py", skill)
+    disabled = data.get("disable-model-invocation", False)
+    require(isinstance(disabled, bool), f"Expected boolean disable-model-invocation in {path}")
+    if skill.name == "session-review":
+        require(disabled, f"Keep {skill.name} explicit-only in Claude Code")
+    if disabled:
+        metadata = yaml.safe_load((skill / "agents/openai.yaml").read_text())
+        require(metadata.get("policy", {}).get("allow_implicit_invocation") is False,
+                f"Disable implicit invocation in agents/openai.yaml for {skill.name}")
+
+    validator = "skill-creator/scripts/quick_validate.py"
+    if "disable-model-invocation" in data and (CODEX / validator).is_file():
+        # OpenAI's quick validator rejects Claude's invocation flag. Validate the remaining fields and body.
+        del data["disable-model-invocation"]
+        with TemporaryDirectory() as tmp:
+            (Path(tmp) / "SKILL.md").write_text(f"---\n{yaml.safe_dump(data)}---\n{body}")
+            run_validator(validator, Path(tmp))
+    else:
+        run_validator(validator, skill)
 
 
 def main() -> None:

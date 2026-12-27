@@ -27,7 +27,7 @@ first PR can change only the version record. Do not repeat the override.
 1. Check the [workflow permissions](owner-setup.md#release-please-permissions) and the latest Release Please run.
    If GitHub requests approval to run validation on a bot PR, inspect the diff before approving the run.
    Approving a workflow run does not authorize publication.
-2. Confirm the release PR targets `main`. Compare its version record with all eight plugin manifests, including
+2. Confirm the release PR targets `main`. Compare its version record with all plugin manifests, including
    unchanged files. Check the notes against the commits since the last tag. For v0.10.0, check the
    [marketplace migration](../README.md#migrate-from-sandipb-agents) and the new incident investigation plugin.
 3. Complete the [installation checks](TESTING.md#test-each-plugin-in-isolation) and require a passing
