@@ -62,6 +62,10 @@ Keep the writing skills available for model and explicit invocation. Check any C
 policy against `SKILL.md`. Host controls differ: see the [OpenAI metadata reference][metadata] and
 [Claude skills reference][skills].
 
+For explicit-only skills such as `session-review`, set `disable-model-invocation: true` in Claude Code
+frontmatter and `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. The repository checks both
+settings. Only the temporary input to OpenAI's quick validator omits the Claude field.
+
 [metadata]: https://github.com/openai/skills/blob/main/skills/.system/skill-creator/references/openai_yaml.md
 [skills]: https://code.claude.com/docs/en/skills
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Session Review"
+  short_description: "Review session knowledge and in-repo skills"
+policy:
+  allow_implicit_invocation: false

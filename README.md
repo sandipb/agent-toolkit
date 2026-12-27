@@ -1,6 +1,6 @@
 # Sandip's Agent Toolkit
 
-The `sandipb-agent-toolkit` marketplace offers four plugins for Codex, ChatGPT Work and Claude Code.
+The `sandipb-agent-toolkit` marketplace offers five plugins for Codex, ChatGPT Work and Claude Code.
 Install a plugin with your host's CLI or [install individual skills](#install-standalone-skills).
 
 ## Choose a plugin
@@ -21,6 +21,8 @@ Each other plugin includes one skill with the same name:
 - [`incident-investigation`](plugins/incident-investigation/skills/incident-investigation/README.md):
   Investigate service incidents, write operational reports and teaching walkthroughs, and curate a separate personal
   or team handbook.
+- `session-review`: Review the current session for corrections and additions to repo docs and improvements to
+  in-repo skills you used. It proposes edits and waits for approval before writing.
 
 ## Migrate from sandipb-agents
 
@@ -46,6 +48,7 @@ codex plugin add writing@sandipb-agent-toolkit
 codex plugin add grafana-loki@sandipb-agent-toolkit
 codex plugin add fireworks-billing@sandipb-agent-toolkit
 codex plugin add incident-investigation@sandipb-agent-toolkit
+codex plugin add session-review@sandipb-agent-toolkit
 ```
 
 Restart the app and start a new chat after installation. Plugins are available in Codex and ChatGPT Work, not ordinary
@@ -66,6 +69,7 @@ claude plugin install writing@sandipb-agent-toolkit
 claude plugin install grafana-loki@sandipb-agent-toolkit
 claude plugin install fireworks-billing@sandipb-agent-toolkit
 claude plugin install incident-investigation@sandipb-agent-toolkit
+claude plugin install session-review@sandipb-agent-toolkit
 ```
 
 ## Install standalone skills
@@ -90,6 +94,7 @@ Each of the other skills installs independently:
 npx skills add sandipb/agent-toolkit --skill grafana-loki
 npx skills add sandipb/agent-toolkit --skill fireworks-billing
 npx skills add sandipb/agent-toolkit --skill incident-investigation
+npx skills add sandipb/agent-toolkit --skill session-review
 ```
 
 To install by hand, copy each complete `plugins/<plugin>/skills/<skill>/` directory into your agent's skills
@@ -110,6 +115,10 @@ request with the name for your installation:
 
 Use the [plugin and skill names](#choose-a-plugin) above for other skills. In Codex, a short name can select a
 standalone copy even when the plugin is installed.
+
+Invoke `session-review` explicitly at the end of a session. For the plugin, use
+`$session-review:session-review` in Codex, `@session-review` in ChatGPT Work or
+`/session-review:session-review` in Claude Code. Standalone, use `$session-review` or `/session-review`.
 
 ## Update an installation
 
