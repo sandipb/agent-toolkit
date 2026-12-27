@@ -1,6 +1,6 @@
 {
   "name": "incident-investigation",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Investigate service incidents and write reports and walkthroughs.",
   "author": {
     "name": "sandipb"

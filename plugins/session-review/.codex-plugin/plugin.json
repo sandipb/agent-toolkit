@@ -1,0 +1,22 @@
+{
+  "name": "session-review",
+  "version": "0.11.0",
+  "description": "Review a session and propose edits to repo docs and skills before writing.",
+  "author": {
+    "name": "sandipb"
+  },
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Session Review",
+    "shortDescription": "Review a session for documentation and skill improvements.",
+    "longDescription": "Review a session and propose edits to repo docs and skills before writing.",
+    "developerName": "sandipb",
+    "category": "Productivity",
+    "capabilities": [
+      "Write",
+      "Other"
+    ],
+    "defaultPrompt": "Use $session-review:session-review to review this session and propose edits for my approval."
+  }
+}

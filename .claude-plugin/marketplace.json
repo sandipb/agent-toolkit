@@ -20,10 +20,15 @@
       "name": "incident-investigation",
       "source": "./plugins/incident-investigation",
       "description": "Investigate service incidents and write reports and walkthroughs."
+    },
+    {
+      "name": "session-review",
+      "source": "./plugins/session-review",
+      "description": "Review a session and propose edits to repo docs and skills before writing."
     }
   ],
   "owner": {
     "name": "sandipb"
   },
-  "description": "Sandip's Agent Toolkit: writing, log queries, billing and incident investigation."
+  "description": "Sandip's Agent Toolkit: writing, log queries, billing, incident investigation and session review."
 }

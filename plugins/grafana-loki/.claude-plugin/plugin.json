@@ -1,6 +1,6 @@
 {
   "name": "grafana-loki",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Query and analyze Grafana Loki logs with LogQL.",
   "author": {
     "name": "sandipb"
