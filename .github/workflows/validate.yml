@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-python@v7.0.0
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
-      - uses: astral-sh/setup-uv@v9.0.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - uses: arduino/setup-task@v3.0.0
       # ShellCheck intentionally floats to test compatibility with Ubuntu's current stable package.
       - run: sudo apt-get update && sudo apt-get install --yes shellcheck
