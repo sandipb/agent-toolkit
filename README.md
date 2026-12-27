@@ -22,6 +22,15 @@ Each other plugin includes one skill with the same name:
   Investigate service incidents, write operational reports and teaching walkthroughs, and curate a separate personal
   or team handbook.
 
+## Migrate from sandipb-agents
+
+The old `sandipb-agents` plugin and marketplace have the same name. Uninstall the plugin first, then remove
+the old marketplace in your host. Follow the [Codex or ChatGPT Work](#install-in-codex-or-chatgpt-work) or
+[Claude Code](#install-in-claude-code) instructions below to register `sandipb-agent-toolkit` and install
+the plugins you need. Update saved prompts to use the [new invocation names](#invoke-a-skill).
+
+If you installed individual skills, follow the [standalone migration steps](#standalone-skills-and-migration).
+
 ## Install in Codex or ChatGPT Work
 
 Add the marketplace once:
@@ -140,8 +149,8 @@ new directories to reinstall or recopy the skills. Upstream checks don't cover t
 
 Edit skills in `plugins/<plugin>/skills/<skill>/`. Each plugin has two manifests: `.codex-plugin/plugin.json`
 and `.claude-plugin/plugin.json`. Maintain both catalogs, `.agents/plugins/marketplace.json` and
-`.claude-plugin/marketplace.json`, by hand. Point both at the same plugin directories. Bump the shared version
-in all eight manifests only in release pull requests.
+`.claude-plugin/marketplace.json`, by hand. Point both at the same plugin directories. Leave version changes to the
+[Release Please pull request](docs/RELEASING.md). Merging it publishes the distribution.
 
 Follow [AGENTS.md](AGENTS.md) and the [packaging guide](docs/skill-packaging-guide.md). Never include credentials
 or private data. Obtain approval before committing, pushing, or opening a pull request.

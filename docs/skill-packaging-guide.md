@@ -102,8 +102,9 @@ remove local overlap when it no longer provides a distinct, tested workflow.
 
 ## Release versioning
 
-Keep one semantic version across all eight plugin manifests. Change `version` in a release pull request, not
-in individual skill changes. Match any pinned marketplace versions, the Git tag, and the GitHub release to it.
+[Release Please](RELEASING.md) updates the shared version in both hosts' manifests in one release pull request.
+Keep versions out of the catalogs. When you add a plugin, use the current manifest version and check that both
+paths match the globs in `release-please-config.json`.
 Use Git history for individual skills. A version does not select a Git revision; see
 [how hosts update installations](../README.md#update-an-installation).
 

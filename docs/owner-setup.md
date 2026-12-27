@@ -17,3 +17,11 @@ after the validation workflow has run successfully at least once.
 
 Confirm the policy with a test pull request. GitHub should block merging when `validate` fails, for example if
 the plugin manifests disagree on the shared version.
+
+## Release Please permissions
+
+Under **Settings → Actions → General → Workflow permissions**, keep the default token read-only and enable
+**Allow GitHub Actions to create and approve pull requests**. GitHub combines these permissions. The
+[release workflow](../.github/workflows/release-please.yml) creates and updates PRs but never approves them.
+Only the release job requests write access to contents, pull requests and issues. It uses the built-in
+`GITHUB_TOKEN`. See [Releasing the toolkit](RELEASING.md) before merging a release PR.
